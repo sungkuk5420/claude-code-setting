@@ -71,30 +71,14 @@ install.ps1 / install.sh     설치 스크립트 (복사 → 스킬 → 검증)
    `commit --amend`, `--no-verify`, `rebase`, `checkout --`/`restore --worktree`/`switch --discard-changes`)을 Bash·PowerShell
    **양쪽 모두**, `git -C <dir> …` 형태까지. 비밀 파일 `.env`·`.env.*`(`.env.example`/`.sample`/`.development`/`.test` 는
    `!` 부정 규칙으로 제외). `disableBypassPermissionsMode: "disable"` 로 bypass 모드 잠금.
-2. **ask** — 사람이 봐야 하는 것: `git push`(`git -C * push` 포함), `rm -r`/`Remove-Item` 류, 미설치 패키지 즉시 실행
+2. **ask** — 비어 있다(2026-09-29). 아래는 ask 로 되돌릴 때의 기준: `git push`(`git -C * push` 포함), `rm -r`/`Remove-Item` 류, 미설치 패키지 즉시 실행
    (`npx -y`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`).
-3. **allow** — **`Bash`·`PowerShell`·`WebFetch`·`WebSearch` 전체.** auto 모드 분류기를 거치지 않으므로 셸 명령은 프롬프트 없이
-   돈다(2026-09-22 결정: 분류기가 `sed -i` 편집을 "Security Weaken" 으로 거부하고 변수·루프·heredoc 이 든 명령마다 심사를
-   걸어 프롬프트가 잦았다). 그 대신 ask 에 외부 쓰기·배포·원격 접속(gh merge/release, az/aws/gcloud, firebase/vercel/fly
-   deploy, supabase db push, docker push, kubectl apply, ssh/scp, npm publish, curl POST/PUT/DELETE, 레지스트리·서비스 변경)을
-   명시했다. 여기 없는 외부 쓰기는 프롬프트 없이 나가므로 새 CLI 를 쓰기 시작하면 ask 에 추가한다. 개별 allow 항목은 다른
-   프로필·프로젝트에서 bare allow 를 빼고 쓸 때를 위해 남겨 뒀다.
-
-- 평가 순서는 deny → ask → allow. commit 은 allow 지만 보호 브랜치는 훅이 막는다. 훅은 fail-open 이라 git 미검출·
-  타임아웃 시 통과할 수 있다(타임아웃·실행 실패는 ask 로 넘긴다, 아래 표).
-- `Bash(git -C * commit:*)` 처럼 서브커맨드 앞에 `*` 가 오는 allow 규칙은 시작 시 경고를 낼 수 있다(기존
-  `git -C * status:*` 와 같은 모양, 동작에는 영향 없음).
-- `.env` 계열은 Read deny 라 Read/cat/head/sed/리다이렉션으로 못 읽는다(`Get-Content`·node 스크립트는 못 막으므로
-  완전 차단은 아님). 값이 필요하면 채팅에 붙여넣고, 키 이름은 `.env.example` 로(이 파일은 읽기·편집 허용).
-  bare 규칙은 현재 디렉토리 이하만 잡는다 — `<repo>/.claude/worktrees/` 는 포함, 형제 디렉토리의 워크트리는 제외.
-- 알려진 구멍: 인자만 있는 `git restore <path>`(작업 변경 폐기)는 어느 규칙에도 안 걸려 auto 분류기 판단에 맡겨진다.
-  `git restore:*` 를 ask 에 넣으면 allow 의 `git restore --staged:*` 까지 프롬프트가 뜨므로 넣지 않았다.
-- bypassPermissions(`--dangerously-skip-permissions`)는 settings 로 잠가 두었다. bypass 는 auto 의 classifier 와
-  `.git`/`.claude` 보호 쓰기 검사를 끄는 모드라 컨테이너 밖에서 쓸 이유가 없다. VS Code 는 토글 없이는 bypass 가
-  안 보이므로 이 키는 CLI 복붙 실수를 막는 보험이다. 값은 문자열 `"disable"` 만 유효하다(`true` 는 무시됨).
-  무인 루프는 기본 auto 모드로 돈다(ask 목록의 push·삭제 확인은 어느 모드에서도 유지된다).
-
-## 설정 디렉토리가 여러 개일 때 (CLAUDE_CONFIG_DIR)
+3. **allow** — **`Bash`·`PowerShell`·`Read`·`Glob`·`Grep`·`Edit`·`Write`·`WebFetch`·`WebSearch` 전체.** 프롬프트는 뜨지 않는다.
+   2026-09-22 에 셸을 bare allow 하고 외부 쓰기를 ask 로 남겼으나, ask 프롬프트가 `/goal` 루프를 멈추게 해서 2026-09-29 에
+   셸 ask 를 전부 뺐다(ask 는 비어 있다). 남은 하네스 경계는 deny(파괴적 git, `.env` 읽기)와 훅(보호 브랜치 가드, Stop
+   게이트)뿐이고, push·삭제·외부 배포·원격 접속의 판단은 CLAUDE.md PW-2 의 모델 규율에 맡긴다. 프로젝트별로 더 막고
+   싶은 명령은 그 레포 `.claude/settings.json` 의 deny 에 넣는다(예: Jeong 의 `supabase db push`). 개별 allow 항목은
+   ask 를 다시 켜는 프로필을 위해 남겨 뒀다.
 
 Claude Code 는 `CLAUDE_CONFIG_DIR` 가 있으면 그 폴더를, 없으면 `~/.claude` 를 쓴다. **누가 그 변수를 세팅하느냐**가
 곧 어느 설정이 로드되느냐다.
