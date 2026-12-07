@@ -89,3 +89,16 @@ $env:CLAUDE_CONFIG_DIR
 
 기대한 계정 디렉터리가 나오면 확장도 같은 값을 쓴다.
 (확장은 `CLAUDE_CONFIG_DIR`가 설정되면 IDE 잠금 파일도 `$CLAUDE_CONFIG_DIR\ide\` 에 쓴다.)
+
+## Orca 에서 레포별 프로필 — `orca-claude.cjs`
+
+Orca 에는 레포별 Claude 프로필 설정이 없다. 프로필을 나눌 레포는 루트 orca.yaml 의 기본 탭 명령에
+`set CLAUDE_CONFIG_DIR=%USERPROFILE%\.claude-cursor&& claude` 를 적어 두고(새 작업 트리의 기본 탭이 그 프로필로 뜬다),
+Orca 설정 → 에이전트 → Claude 의 실행 명령에 아래를 넣으면 에이전트 버튼으로 띄운 claude 도 같은 프로필로 뜬다.
+
+```text
+node C:\Users\<사용자>\.claude\scripts\orca-claude.cjs
+```
+
+래퍼는 작업 트리 → 본체 레포 → `origin/main` · `origin/HEAD` 순으로 orca.yaml 을 찾아 거기 적힌 폴더를 쓴다.
+없으면 아무것도 바꾸지 않는다. 고른 프로필은 `node orca-claude.cjs --orca-profile-check` 로 확인한다.
