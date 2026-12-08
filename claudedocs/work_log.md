@@ -1,5 +1,12 @@
 ﻿# 작업 로그
 
+## 2026-12-08 (화)
+
+1. feat(rules): PW-10 외부 도구 — Graphify·Ponytail·DESIGN.md 를 전역 규칙으로 (커밋은 이 브랜치 `feat/graphify-ponytail-design-md`)
+   - Graphify 는 연계 프로젝트 구성(`~/.claude/graphify-links.json`)이 없으면 반드시 사용자에게 묻게 했다(사용자 지시). 구성 파일은 빈 채로 만들었고 그룹은 사용자 답으로만 채운다.
+   - 버린 안: Ponytail 플러그인 설치(훅·상태줄 자동 업데이트 + 셸 bare allow) → 스킬 4개만 manifest 로. install.ps1 재실행(두 프로필 settings.json 의 Orca 훅·model·statusLine 과 `~/.claude/CLAUDE.md` 의 11월 규칙이 레포에 없어 덮어쓰면 사라진다) → 세 CLAUDE.md 에 PW-10 절만 덧붙임.
+   - 미완: Ponytail 스킬 설치(`npx skills add` 가 auto 모드 분류기에 거부됨 — 사용자가 직접 실행). 레포 ↔ 설치본 드리프트(CLAUDE.md 63줄, settings.json) 미해소.
+
 ## 2026-12-07 (월)
 
 1. feat(scripts): orca-claude.cjs — Orca 에이전트 버튼으로 띄운 claude 도 레포의 orca.yaml 에 적힌 프로필로 뜨게 하는 래퍼

@@ -10,6 +10,11 @@ obra/superpowers
 # 이 레포는 banner-design/brand/design/design-system/slides/ui-styling 도 같이 들어 있으므로 반드시 스킬명을 지정한다.
 nextlevelbuilder/ui-ux-pro-max-skill ui-ux-pro-max
 
+# 필요한 코드만 쓰는 작성 규칙 + 리뷰·감사 (전역 CLAUDE.md PW-10). 플러그인이 아니라 스킬 파일만 설치한다 —
+# 플러그인은 훅·상태줄을 자동 업데이트로 들여오는데 이 환경은 셸이 프롬프트 없이 전부 allow 다.
+# gain(벤치마크 점수판)·help(플러그인 명령 안내)는 뺐다.
+DietrichGebert/ponytail ponytail,ponytail-review,ponytail-audit,ponytail-debt
+
 # 선택: 산문 다듬기 (사용 빈도 낮음 — 필요하면 주석 해제)
 # blader/humanizer
 

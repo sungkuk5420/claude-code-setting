@@ -60,6 +60,8 @@ install.ps1 / install.sh     설치 스크립트 (복사 → 스킬 → 검증)
 |---|---|---|
 | 전역 규칙·권한·훅·에이전트·커맨드 | 이 레포 `claude/` | 레포에서 수정 → `install.ps1` 재실행 |
 | 슈퍼파워 등 스킬 | `skills/manifest.txt` → `npx skills add` | `npx skills update -g` |
+| Graphify (코드 그래프 CLI + 스킬) | PyPI `graphifyy` | 아래 '외부 도구' 절. 설치 스크립트가 깔지 않는다 |
+| 연계 프로젝트 구성 `~/.claude/graphify-links.json` | 머신별 파일(사용자 답으로 채움) | 형식은 `claude/scripts/graphify-links.example.json`. 커밋하지 않는다 |
 | claude.ai 동기화 스킬·플러그인 (`skills/synced`, `plugins/synced`) | claude.ai 계정 | 로그인 시 자동 동기화. 레포 불필요 |
 | 공식 마켓플레이스 캐시 (`plugins/marketplaces`) | Claude Code 자동 | 레포 불필요 |
 | MCP 서버 | 전부 claude.ai 커넥터 | claude.ai 커넥터 설정에서 인증. 로컬 설정 없음 |
@@ -250,6 +252,18 @@ Electron 앱은 메인 프로세스에 `app.commandLine.appendSwitch('remote-deb
 | `/code-review` | 적대적 리뷰 | `code-reviewer` 에이전트(읽기 전용 강제) |
 | `/batch` | 워크트리 에이전트 5~30개가 각자 PR 을 연다 → push·PR 확인 규칙(PW-2)과 충돌, 이 워크플로에선 쓰지 않음 | `/ultra` + worktree-worker |
 | `fewer-permission-prompts` | 프로젝트 settings 의 allow 후보 제안 | 후보 참고용(전역은 이 레포에서 수동) |
+
+## 외부 도구 (CLAUDE.md PW-10)
+
+| 도구 | 설치 | 비고 |
+|---|---|---|
+| Graphify | `winget install astral-sh.uv` → `uv tool install --python 3.12 graphifyy` → `graphify install` | 시스템 Python 이 3.11.5 미만이면 `--python` 없이는 옛 버전이 깔린다. `graphify install` 은 `~/.claude/skills/graphify/` 를 만들고 **`~/.claude/CLAUDE.md` 끝에 `# graphify` 영어 블록을 붙인다** — PW-10 이 같은 내용을 담으므로 그 블록은 지운다. 다른 프로필은 `-LinkSkillsFrom` 정션으로 공유 |
+| Ponytail | `skills/manifest.txt` (스킬 4개) | 플러그인으로 깔지 않는다(훅·상태줄 자동 업데이트). 항상 적용은 PW-10 의 규칙이 맡는다 |
+| DESIGN.md | `templates/project/DESIGN.md` | 9절 형식. 레포의 실제 값으로 채운다 |
+
+연계 프로젝트(여러 레포가 한 서비스를 이루는 경우)는 `~/.claude/graphify-links.json` 에 그룹으로 적는다. 구성이 없는
+레포에서 Graphify 를 쓰려 하면 Claude 가 연계 구성을 먼저 묻고 답을 그 파일에 기록한다(PW-10). 병합 그래프는
+`graphify extract <멤버>` → `graphify merge-graphs … --out <merged>` 로 만든다.
 
 ## 프로젝트에 적용하기
 

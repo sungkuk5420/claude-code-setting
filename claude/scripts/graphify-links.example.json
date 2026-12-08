@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "groups": {
+    "example-shop": {
+      "members": [
+        "C:/Users/me/Documents/shop-web",
+        "C:/Users/me/Documents/shop-api"
+      ],
+      "merged": "C:/Users/me/.graphify/merged/example-shop/graph.json",
+      "confirmed": "2026-12-08",
+      "note": "사용자가 확인한 날짜와 한 줄 설명. 멤버는 사용자가 답한 경로만 적는다."
+    }
+  },
+  "standalone": [
+    "C:/Users/me/Documents/some-single-repo"
+  ]
+}

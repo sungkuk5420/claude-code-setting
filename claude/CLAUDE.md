@@ -215,3 +215,53 @@ finishing-a-development-branch, writing-skills. 세리머니가 크고 세션 �
 - `worktree-worker` = 워크트리 격리 작업자, `test-worker` = 조건을 유발해 재현·수정·재검증하는 작업자.
 - `superpowers:xxx` 호출은 설치명 `xxx` 로; ui-ux-pro-max 의 search.py 는
   `~/.claude/skills/ui-ux-pro-max/scripts/search.py`(`${CLAUDE_PLUGIN_ROOT}` 는 비어 있다).
+
+---
+
+## PW-10. 외부 도구 — Graphify · Ponytail · DESIGN.md (2026-12-08)
+
+어느 레포에서든 적용한다. 이 파일의 다른 규칙과 충돌하면 다른 규칙이 우선한다.
+
+### Graphify — 코드 그래프
+
+- 스킬 `graphify`(`~/.claude/skills/graphify/SKILL.md`, `/graphify`), CLI `graphify`(`uv tool install --python 3.12 graphifyy`).
+  코드 추출은 로컬 AST 라 외부로 나가지 않는다. 문서·이미지의 의미 추출은 모델을 쓰므로 요청받았을 때만.
+- **쓸 때:** 구조 질문(무엇이 무엇을 부르는가, 이 변경이 어디에 닿는가, 레포 간 계약), 낯선 대형 코드베이스.
+  위치를 아는 단일 조회는 Grep/Read 가 빠르다. 그래프가 이미 있으면 그래프에 먼저 묻는다.
+- **연계 프로젝트 구성을 먼저 확인한다.** 그래프를 만들거나 질의하기 전에 `~/.claude/graphify-links.json`
+  (프로필과 무관하게 홈의 `.claude`)에서 현재 레포를 찾는다. `-wt-` 워크트리 폴더는 원본 레포의 구성을 따른다.
+  - `groups.<이름>.members` 에 있으면 그 그룹의 `merged` 그래프를 쓴다.
+  - `standalone` 에 있으면 단독 레포로 다룬다.
+  - **어디에도 없으면 추측하지 말고 사용자에게 반드시 묻는다:** "이 레포와 연계된 프로젝트가 있는가, 있다면 어느
+    경로들인가." 폴더 이름이 비슷하다는 이유로 묶지 않는다. 답을 파일에 기록한 뒤 진행한다(연계가 없다는 답이면
+    `standalone` 에 기록). WP-1 의 "되묻지 않는다"보다 이 규칙이 우선한다.
+  - 파일에 적힌 경로가 실제로 없거나 멤버가 바뀐 흔적(새 형제 레포, 삭제된 폴더)이 보이면 같은 방식으로 다시 묻는다.
+- **연계 그룹 빌드:** 멤버마다 `graphify extract <멤버 경로>`(각 멤버의 `graphify-out/graph.json` 에 쓴다) →
+  `graphify merge-graphs <각 graph.json> --out <merged>`. 질의는 `graphify query|callers|path|explain … --graph <merged>`.
+  `/graphify` 스킬 파이프라인은 cwd 의 `graphify-out/` 에 쓰므로 멤버별 빌드에는 CLI 를 쓴다
+  (스킬의 `references/github-and-merge.md`). 병합 그래프의 노드는 `<레포>::` 접두어로 출처가 구분된다.
+- 그래프보다 새 커밋이 있으면 `graphify update <멤버 경로>` 후 다시 병합한다.
+- `graphify-out/` 은 커밋하지 않는다(없으면 `.gitignore` 에 추가). 프로젝트 훅을 까는 `graphify claude install`,
+  `graphify hook install` 과 호스팅 MCP 연결은 사용자가 요청할 때만 한다.
+
+### Ponytail — 필요한 코드만
+
+- 스킬 `ponytail`(작성 규칙), `ponytail-review`(변경분 리뷰), `ponytail-audit`(레포 전체), `ponytail-debt`(`shortcut:` 주석 수집).
+- **코드를 쓰는 모든 작업에 `ponytail` 을 full 단계로 적용한다.** 세션에서 처음 코드를 쓰기 전에 스킬을 한 번 읽는다.
+  요지: 변경이 닿는 코드를 먼저 읽고, ① 필요한가 ② 이 코드베이스에 이미 있는가 ③ 표준 라이브러리·플랫폼 기능
+  ④ 설치된 의존성 ⑤ 한눈에 읽히는 한 줄 ⑥ 그래도 없으면 최소 코드 — 처음 성립하는 단계에서 멈춘다.
+  검증·에러 처리·보안·접근성과 사용자가 요청한 것은 줄이지 않는다.
+- 이 파일과 겹치는 부분: 답변과 리뷰 출력은 한국어(WP-0), 테스트 여부는 「테스트 파일 규칙」, 한계가 있는 지름길은
+  `shortcut: <한계>, <언제 올릴지>` 주석을 한국어로 남긴다. 머지 전 정식 리뷰 디스패치는 기존대로 `code-reviewer`.
+- 사용자가 "ponytail 꺼" / "normal mode" 라고 하면 그 세션에서 끈다. 스킬이 설치돼 있지 않으면 위 요지만 따른다.
+
+### DESIGN.md — 레포의 디자인 규칙
+
+- 화면이 있는 레포는 루트 `DESIGN.md` 가 디자인 규칙의 원본이다. 화면 파일을 편집하기 전에 읽고 따른다.
+- **없으면:** 새 화면·새 컴포넌트를 만드는 작업일 때, 기존 화면 코드에서 실제 값을 뽑아 `DESIGN.md` 를 먼저 만든다.
+  절 구성은 ① 분위기·밀도 ② 색(이름 + hex + 역할) ③ 타이포 계층 ④ 컴포넌트(버튼·카드·입력·내비게이션과 상태)
+  ⑤ 레이아웃(간격 척도·그리드) ⑥ 깊이(그림자·표면 계층) ⑦ 하지 말 것 ⑧ 반응형(브레이크포인트·터치 영역)
+  ⑨ 에이전트용 요약. 코드에서 확인한 값만 적고 못 찾은 절은 "미정"으로 둔다. 유명 브랜드의 DESIGN.md 를 복사하지 않는다.
+  기존 화면의 작은 수정은 DESIGN.md 없이 주변 코드를 따른다.
+- Figma 규칙이나 UI 라이브러리 테마가 원본인 레포(예: web-seolbi)는 그것이 우선이고, DESIGN.md 는 만들지 않거나 색인으로만 둔다.
+- 디자인 규칙을 바꾸는 작업이면 같은 커밋에서 `DESIGN.md` 도 갱신한다.
