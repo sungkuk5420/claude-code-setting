@@ -1,5 +1,11 @@
 ﻿# 작업 로그
 
+## 2026-12-16 (수)
+
+1. docs(review): context-mode 플러그인(mksglu/context-mode v2.2.20) 검토 — 두 프로필 모두 미적용
+   - 버린 이유: PreToolUse 가 WebFetch·curl·빌드 명령·16KB 초과 Read 를 가로채고 4KB 넘는 출력을 색인으로 바꿔 PW-8(실행 출력 근거)·PW-3(원본 대조)와 충돌. Windows 훅 타임아웃(#1536)·Read 잘림(#1526) 이슈가 열려 있다(제목만 확인, 본문 미확인).
+   - 이득이 나는 조건(브라우저·MCP 로 큰 외부 자료를 자주 읽음)이 현재 작업 패턴과 다르다. 컨텍스트 절약은 이미 Explore 위임(PW-1)과 지연 로드 MCP 로 처리 중. 재검토 조건: 외부 자료 조사 비중이 커지거나 위 이슈가 닫힐 때.
+
 ## 2026-12-08 (화)
 
 1. feat(rules): PW-10 외부 도구 — Graphify·Ponytail·DESIGN.md 를 전역 규칙으로 (커밋은 이 브랜치 `feat/graphify-ponytail-design-md`)
