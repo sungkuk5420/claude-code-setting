@@ -5,6 +5,10 @@
 1. docs(review): context-mode 플러그인(mksglu/context-mode v2.2.20) 검토 — 두 프로필 모두 미적용
    - 버린 이유: PreToolUse 가 WebFetch·curl·빌드 명령·16KB 초과 Read 를 가로채고 4KB 넘는 출력을 색인으로 바꿔 PW-8(실행 출력 근거)·PW-3(원본 대조)와 충돌. Windows 훅 타임아웃(#1536)·Read 잘림(#1526) 이슈가 열려 있다(제목만 확인, 본문 미확인).
    - 이득이 나는 조건(브라우저·MCP 로 큰 외부 자료를 자주 읽음)이 현재 작업 패턴과 다르다. 컨텍스트 절약은 이미 Explore 위임(PW-1)과 지연 로드 MCP 로 처리 중. 재검토 조건: 외부 자료 조사 비중이 커지거나 위 이슈가 닫힐 때.
+2. chore(model): 기본 모델 Opus, Fable 은 `claude --model fable` 세션에서만 — 레포와 두 프로필(`~/.claude`, `~/.claude-cursor`)
+   - `~/.claude` 가 `model: fable` 이라 모든 세션과 모델 미지정 서브에이전트가 Fable 을 썼다. `model: opus` + `env.CLAUDE_CODE_SUBAGENT_MODEL=opus`(frontmatter 가 우선이라 worktree-worker 의 sonnet 은 유지), PW-5 에 모델 배분 규칙 추가.
+   - 버린 안: `opusplan`(실행이 Sonnet 으로 내려감, Fable 판 별칭 없음), 에이전트별 frontmatter 지정(general-purpose·Plan 을 못 덮음). 한도 도달 시 자동 전환 설정은 문서에 없다.
+   - 미확인: 새 세션에서 실제로 Opus 로 뜨는지(설정 JSON 파싱만 확인). `/model fable` 은 사용자 설정에 저장돼 기본값을 되돌린다.
 
 ## 2026-12-08 (화)
 
