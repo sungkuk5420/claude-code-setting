@@ -1,5 +1,12 @@
 ﻿# 작업 로그
 
+## 2026-12-21 (월)
+
+1. feat(rules): PW-11 채점은 바깥에서 — 적대적 검증 게이트(`adversarial-gate.cjs`) + `adversarial-verifier`·`verification-judge` 에이전트 + `/distill-feedback` (브랜치 `클로드개선`, 두 프로필에 설치)
+   - 근거: 펠릭스 리제버그 인터뷰(https://www.youtube.com/watch?v=D-SVFneJ_Nk)의 사용법 8가지 중 7가지 반영, "데스크톱 앱부터"는 설정으로 옮길 것이 없어 제외. 사용자 지시: 적대적 검증은 무조건, 한 세션에서 지시해도 검토는 알아서 별도 컨텍스트로.
+   - 버린 안: 검증자에 `reviewer-readonly.cjs` 재사용(node·python 이 막혀 재현을 못 한다 → Edit/Write 만 빼고 지시로 제한), 검증자 기록을 세션 상태파일에 합치기(병렬 훅의 무잠금 덮어쓰기로 기록 손실이 재현됨 → 검증자마다 파일 하나), install.ps1 재실행(프로필 고유 내용·Orca 훅을 덮어씀 → 해당 파일만 복사·덧붙임, 백업은 각 프로필 `backup-pw11-20261221/`).
+   - 미완: 스킬 재검토 결과(제거 권고 9개 + SessionStart 주입 제거)는 사용자 확인 대기. 훅은 셸·스크립트로 바꾼 파일을 못 본다. `guard-tests` 2건은 `Documents` 체크아웃이 main 이 아니라서 실패(이번 변경과 무관). 레포 ↔ 글로벌 설치본 드리프트(새 PW-6·테스트 파일 규칙·설비 규칙) 미해소.
+
 ## 2026-12-16 (수)
 
 1. docs(review): context-mode 플러그인(mksglu/context-mode v2.2.20) 검토 — 두 프로필 모두 미적용

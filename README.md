@@ -38,6 +38,7 @@ claude/                      ~/.claude 에 그대로 복사되는 것들
     block-main-commit-push.cjs PreToolUse: main/master/DEPLOY-* 커밋·푸시 하드 차단
     record-edited-tree.cjs     PostToolUse: 편집한 트리 기록 + 테스트 파일 스냅샷 + eslint --fix
     verify-on-stop.cjs         Stop: 편집한 트리만 typecheck·test, 실패 시 완료 차단(3회, 예산 540초)
+    adversarial-gate.cjs       UserPromptSubmit·PostToolUse·SubagentStop·Stop: 파일을 편집한 턴은 adversarial-verifier 완료 후에만 종료(PW-11)
     session-end-cleanup.cjs    SessionEnd: 게이트 상태파일 정리 + 7일 잔재 청소
     reviewer-readonly.cjs      code-reviewer 전용 PreToolUse(Bash): 조회 명령만 허용(fail-closed)
     hook-log.cjs               (훅 아님) 공용 감사 로그 모듈 → ~/.claude/logs/hooks.jsonl
@@ -45,8 +46,11 @@ claude/                      ~/.claude 에 그대로 복사되는 것들
     worktree-worker.md       워크트리 격리 작업자 (isolation "worktree" 디스패치, maxTurns 100)
     test-worker.md           재현→계측→수정→재검증 테스트 작업자 (maxTurns 150)
     code-reviewer.md         읽기 전용 리뷰어 (Edit/Write 제거 + reviewer-readonly 훅, maxTurns 40)
+    adversarial-verifier.md  적대적 검증 공격자 — 작업이 틀렸음을 증명하려 한다 (Edit/Write 없음, 재현 실행 가능, sonnet, PW-11)
+    verification-judge.md    적대적 검증 판정자 — 공격자의 지적을 코드에 대조해 거른다 (Edit/Write 없음)
   commands/
     ultra.md                 /ultra — Workflow 오케스트레이션 옵트인
+    distill-feedback.md      /distill-feedback — 준 피드백을 모아 원칙으로 압축, 말하지 않은 원칙 후보 제안
   scripts/                   계정 분리 VS Code 런처 (scripts/README.md 참고), 화면검증 cdp.cjs
 skills/
   manifest.txt               npx skills 로 설치할 패키지 목록
@@ -116,6 +120,7 @@ Remove-Item Env:CLAUDE_CONFIG_DIR
 | verify-on-stop | Stop | `CLAUDE_VERIFY_GATE=off`, `CLAUDE_VERIFY_MAX_BLOCKS`(기본 3), `CLAUDE_VERIFY_BUDGET_SEC`(기본 540, settings timeout 600 보다 작아야 함) | Claude 가 응답을 끝낼 때마다 발화하지만 편집 기록·미커밋 코드 변경이 없으면 즉시 exit(이전 턴에서 차단돼 상태파일이 남아 있으면 질문 답변 턴에도 다시 돈다). 예산 초과 시 통과한 트리를 기억하고 남은 트리만 다음 Stop 에서 이어 검증(무언 통과 없음; 시간 초과만 남으면 1회 차단 후 경고와 함께 통과). 상한 도달 시 마지막 1회는 "미해결 실패를 보고에 명시하고 종료" 지시 + 화면에 systemMessage, 다음 Stop 은 무조건 통과. 테스트 파일 순감소 차단(`<tree>/.claude/verify/test-removal.md` 로 사유 승인), `--passWithNoTests` 는 스냅샷 테스트 0개 트리만 |
 | verify-on-stop (Flutter) | Stop | 위와 동일 | pubspec 트리는 `.dart_tool` 이 있을 때 `flutter analyze --no-pub` → `flutter test --no-pub`(test/*_test.dart 있을 때). flutter 는 `FLUTTER_ROOT` → PATH → `android/local.properties` 의 `flutter.sdk` → 흔한 설치 경로 순으로 찾고, 못 찾으면 경고 후 통과. 콜드 analyze 가 2~3분이라 예산(540s)을 의식할 것 |
 | verify-on-stop 화면검증 | Stop | `CLAUDE_UI_GATE=off` | 화면 파일을 편집한 세션은 `<repo>/.claude/verify/` 에 마지막 편집 이후 증거(스크린샷 등)가 있어야 완료. 불가능하면 `ui-skip.md` 에 사유 |
+| adversarial-gate | UserPromptSubmit(prompt) · PostToolUse `Edit\|Write\|…`(edit) · PostToolUse `Agent`(dispatch) · SubagentStop `adversarial-verifier`(done) · Stop(stop) | `CLAUDE_ADV_GATE=off`, `CLAUDE_ADV_MAX_BLOCKS`(기본 2), `CLAUDE_ADV_MAX_ROUNDS`(기본 2) | 이 세션이 파일을 편집했으면 마지막 편집 **이후에 시작한** `adversarial-verifier` 가 전부 끝나야 완료(전역 PW-11). 백그라운드 검증이 도는 중이면 통과시키고 완료 알림을 기다린다(검증자마다 파일 하나에 시작·완료 시각을 적는다 — 병렬 훅이 한 파일을 같이 고쳐 쓰다 기록을 잃지 않게. 시작한 지 30분 넘은 것은 기다리지 않는다). 오류로 끝난 검증자는 세지 않는다. `status` 가 `completed`·`async_launched` 가 아닌 디스패치는 검증으로 치지 않는다. 한 사용자 지시 안에서 검증 2회를 마친 뒤의 후속 수정은 통과. 편집 없이 연속 2회 막히면 2회째에 "미실행을 보고에 명시" 를 지시하고 다음 Stop 은 통과. `claudedocs/work_log.md`·`.claude/verify/`·프로필의 `projects/*/memory/`·임시 디렉토리 편집은 세지 않는다. 한계: 셸·스크립트로 바꾼 파일은 보지 못한다. 사용자 면제는 `<repo>/.claude/verify/adv-skip.md`. 상태파일 `claude-verify-gate-adv-<session>.json`(7일 스윕 대상). 로그 이벤트 `adv-gate` |
 | session-end-cleanup | SessionEnd `logout\|prompt_input_exit\|other` | — | 이 세션의 상태파일 삭제 + 7일 넘은 잔재 청소. `clear`/`resume` 은 제외(게이트 유지). 크래시·강제 종료에는 발화하지 않으므로 7일 스윕과 verify-on-stop 의 24시간 카운터 리셋이 주된 방어. timeout 5초 |
 | reviewer-readonly | code-reviewer 의 PreToolUse `Bash`(frontmatter hooks) | — | 세그먼트마다 리다이렉션 쓰기·tee·sed -i·rm/mv·git 변경 서브커맨드를 deny, git 조회·cat/grep/find·`npx vitest <파일>` 류만 허용. 파싱 실패도 deny(fail-closed). 사용자 스코프 에이전트라 워크스페이스 trust 없이 돈다 |
 | hook-log (모듈) | — | `CLAUDE_HOOK_LOG=off` | `~/.claude/logs/hooks.jsonl`(5MB 회전). git-guard 의 deny/ask/fail-open, lint 의 exit 2·조용한 통과, verify 의 block/상한/예산초과/통과, session-end 만 기록. 명령의 URL 자격증명·token 은 마스킹 |
@@ -288,6 +293,7 @@ Electron 앱은 메인 프로세스에 `app.commandLine.appendSwitch('remote-deb
    BOM·인코딩 문제). 새 훅을 만들면 이 레포에서 합성 JSON 을 stdin 으로 넣어 1회 실행 검증한다:
    `printf '%s' '{"session_id":"t","tool_input":{"command":"git push origin main"},"cwd":"C:/"}' | node claude/hooks/block-main-commit-push.cjs`
 3. 커밋한다. 이 레포는 `CLAUDE_GIT_GUARD=off` 상태에서 main 에 직접 커밋해도 된다.
+   `adversarial-gate.cjs` 를 고쳤으면 `node tests/adversarial-gate-tests.cjs`.
    훅을 고쳤으면 `node tests/guard-tests.cjs claude/hooks/block-main-commit-push.cjs` 로 회귀 스위트를 돌린다(명령 텍스트를
    파일에 두는 이유: 라이브 PreToolUse 훅이 테스트 하네스의 Bash 명령 안에 든 git 커밋 문자열까지 차단한다).
 4. allow 목록은 반기마다 `/permissions` 로 안 쓰는 항목을 지운다(`fewer-permission-prompts` 는 프로젝트 settings

@@ -216,6 +216,26 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"__CLAUDE_DIR__/hooks/adversarial-gate.cjs\" edit",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"__CLAUDE_DIR__/hooks/adversarial-gate.cjs\" dispatch",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
@@ -228,6 +248,16 @@
             "timeout": 600
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"__CLAUDE_DIR__/hooks/adversarial-gate.cjs\" stop",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -238,6 +268,30 @@
             "type": "command",
             "command": "node \"__CLAUDE_DIR__/hooks/session-end-cleanup.cjs\"",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "adversarial-verifier",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"__CLAUDE_DIR__/hooks/adversarial-gate.cjs\" done",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"__CLAUDE_DIR__/hooks/adversarial-gate.cjs\" prompt",
+            "timeout": 10
           }
         ]
       }
