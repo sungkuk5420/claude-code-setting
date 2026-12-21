@@ -21,7 +21,7 @@ cd claude-code-setting
 - 계정을 분리해 쓰는 경우 `CLAUDE_CONFIG_DIR` 를 설정한 채 실행하면 그 디렉토리에 설치된다.
 - 훅 등록은 **다음 Claude Code 세션부터** 적용된다.
 - 필수 도구: git, node(22+ 권장 — `cdp.cjs` 가 전역 WebSocket 을 쓴다), bash(Git for Windows 에 포함).
-  슈퍼파워 세션 훅이 bash 로 돈다. git·node 가 없으면 설치가 중단된다.
+  Claude Code 의 Bash 도구가 이 bash 를 쓴다. git·node 가 없으면 설치가 중단된다.
 - 설치는 **훅 스모크 테스트가 통과해야 완료를 출력한다**(settings.json 파싱, 자리표시자 잔존, 보호 브랜치 push 가
   deny 로 나오는가). 실패하면 훅이 등록은 되지만 런타임에 조용히 fail-open 되어 보호 브랜치 가드·Stop 게이트가
   동작하지 않는 상태로 세션이 시작되니 먼저 고친다. 설치 후 `claude doctor` 로 거부된 설정 항목을 볼 수 있다.
@@ -53,7 +53,7 @@ claude/                      ~/.claude 에 그대로 복사되는 것들
   scripts/                   계정 분리 VS Code 런처 (scripts/README.md 참고), 화면검증 cdp.cjs
 skills/
   manifest.txt               npx skills 로 설치할 패키지 목록
-  skill-lock.snapshot.json   설치 당시 ~/.agents/.skill-lock.json 스냅샷 (참고용)
+  skill-lock.snapshot.json   ~/.agents/.skill-lock.json 스냅샷 (참고용. 2026-12-22 에 뺀 스킬 항목은 지웠다)
 install.ps1 / install.sh     설치 스크립트 (복사 → 스킬 → 검증)
 ```
 
@@ -235,8 +235,8 @@ Electron 앱은 메인 프로세스에 `app.commandLine.appendSwitch('remote-deb
 ## 슈퍼파워 운용 메모 (2026-09-21 검증 결과)
 
 - 스킬은 `npx skills` 로 설치되므로 스킬끼리 부르는 `superpowers:xxx` 접두어는 실제 설치명 `xxx` 와
-  다르다. 공식 마켓플레이스 플러그인으로 전환하면 접두어가 맞지만, 그 경우 세션 훅을 플러그인 것으로
-  바꿔야 하고 Git Bash 5.3 heredoc 문제(obra/superpowers#571)를 다시 확인해야 한다.
+  다르다. 공식 마켓플레이스 플러그인으로 전환하면 접두어가 맞지만, 그 경우 플러그인의 세션 훅이 다시 들어오고
+  (2026-12-22 에 뺀 주입이다) Git Bash 5.3 heredoc 문제(obra/superpowers#571)를 다시 확인해야 한다.
 - `CLAUDE.md` 는 스킬과 충돌하면 이 파일을 따르도록 의도했으나 하네스 보장은 없다(둘 다 컨텍스트). 강제는 훅이
   맡는다. brainstorming 은 명시 호출 전용이고 승인 게이트는 architectural 경로에서만 둔다.
 - ui-ux-pro-max 의 `search.py` 경로는 SKILL.md 의 `${CLAUDE_PLUGIN_ROOT}` 가 아니라

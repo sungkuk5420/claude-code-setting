@@ -8,7 +8,7 @@
 # writing-skills, dispatching-parallel-agents, using-git-worktrees, diagnosing-superpowers — 대체물은 전역 CLAUDE.md 「스킬·에이전트 운용」.
 # 설치본에 손댄 것(`npx skills update` 가 덮어쓰니 업데이트 뒤 다시 적용): brainstorming 의 frontmatter 에
 # `disable-model-invocation: true`, systematic-debugging 의 Iron Law·Red Flags·합리화 표 삭제,
-# ui-ux-pro-max 의 `${CLAUDE_PLUGIN_ROOT}/.claude/skills/…` → `~/.claude/skills/…`.
+# ui-ux-pro-max 의 `${CLAUDE_PLUGIN_ROOT}/.claude/skills/…` → `$HOME/.claude/skills/…`(따옴표 안의 `~` 는 확장되지 않는다).
 obra/superpowers brainstorming,systematic-debugging,writing-plans,subagent-driven-development,executing-plans,requesting-code-review,receiving-code-review
 
 # UI/UX 설계 데이터 검색 스킬 (search.py 는 ~/.claude/skills/ui-ux-pro-max/scripts/ 에 설치됨)

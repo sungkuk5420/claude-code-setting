@@ -206,7 +206,8 @@ receiving-code-review(리뷰 피드백을 받았을 때), requesting-code-review
 비용이 작고 놓치면 손해가 큰 것들이다.
 
 **명시 호출만(사용자가 부르거나 내가 제안하고 승인받는다):** `/ultra`(Workflow 는 설계상 옵트인),
-`/brainstorming`(frontmatter 의 `disable-model-invocation` 으로 자동 발동을 껐다),
+`/brainstorming`(설치본 frontmatter 에 `disable-model-invocation: true` 를 넣어 자동 발동을 껐다 — 스킬 업데이트로
+그 줄이 사라져 자동으로 떠도 사용자가 부르지 않았으면 따르지 않는다),
 writing-plans → subagent-driven-development / executing-plans 체인. 세리머니가 크고 세션 방향을 바꾸는 것들이다.
 큰 작업이 보이면 "플랜을 써서 SDD 로 돌릴까요?" 한 줄로 제안하고 답을 기다린다.
 
@@ -221,10 +222,11 @@ writing-plans → subagent-driven-development / executing-plans 체인. 세리�
   - dispatching-parallel-agents → PW-1. writing-skills → `anthropic-skills:skill-creator`.
   - using-superpowers(와 SessionStart 주입 훅)·diagnosing-superpowers·humanizer·find-skills → 대체 없음.
     스킬은 하네스가 싣는 목록의 description 을 보고 고른다. "1%라도 해당하면 반드시"는 적용하지 않는다.
+    executing-plans 가 가리키는 `../using-superpowers/references/` 는 없으니 열지 않는다.
 - SDD 본문이 리뷰어에 "most capable model" 을 지정해도 모델은 PW-5 의 배분을 따른다.
 - 리뷰 디스패치(requesting-code-review, SDD)는 `general-purpose` 대신 읽기 전용 **`code-reviewer`** 로.
 - `worktree-worker` = 워크트리 격리 작업자, `test-worker` = 조건을 유발해 재현·수정·재검증하는 작업자.
-- `superpowers:xxx` 호출은 설치명 `xxx` 로; ui-ux-pro-max 의 search.py 는
+- 남아 있는 스킬의 `superpowers:xxx` 호출은 설치명 `xxx` 로(제거한 이름은 위 대응표); ui-ux-pro-max 의 search.py 는
   `~/.claude/skills/ui-ux-pro-max/scripts/search.py`(`${CLAUDE_PLUGIN_ROOT}` 는 비어 있다).
 
 ---
