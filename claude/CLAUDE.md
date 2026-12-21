@@ -202,19 +202,26 @@ PW-2 의 규율로 내가 한다. 그래도 명령은 plain 하게 쓴다 — �
 ## 스킬·에이전트 운용
 
 **자동 호출(상황이 맞으면 내가 부른다):** systematic-debugging(버그·테스트 실패·이상 동작),
-verification-before-completion(완료 선언 직전), receiving-code-review(리뷰 피드백을 받았을 때),
-requesting-code-review(큰 기능을 끝냈을 때, `code-reviewer` 로), using-git-worktrees(플랜 실행 시작 시),
-dispatching-parallel-agents(독립 작업 2개 이상). 비용이 작고 놓치면 손해가 큰 것들이다.
+receiving-code-review(리뷰 피드백을 받았을 때), requesting-code-review(큰 기능을 끝냈을 때, `code-reviewer` 로).
+비용이 작고 놓치면 손해가 큰 것들이다.
 
 **명시 호출만(사용자가 부르거나 내가 제안하고 승인받는다):** `/ultra`(Workflow 는 설계상 옵트인),
-brainstorming 의 architectural 경로와 writing-plans → subagent-driven-development / executing-plans 체인,
-finishing-a-development-branch, writing-skills. 세리머니가 크고 세션 방향을 바꾸는 것들이다.
+`/brainstorming`(frontmatter 의 `disable-model-invocation` 으로 자동 발동을 껐다),
+writing-plans → subagent-driven-development / executing-plans 체인. 세리머니가 크고 세션 방향을 바꾸는 것들이다.
 큰 작업이 보이면 "플랜을 써서 SDD 로 돌릴까요?" 한 줄로 제안하고 답을 기다린다.
 
-- **brainstorming** 은 자동으로 떠도 architectural 이 아니면 설계를 한 줄 보고하고 진행한다(승인 게이트 없음).
+- **brainstorming** 은 architectural 이 아니면 설계를 한 줄 보고하고 진행한다(승인 게이트 없음).
   "질문 한 번에 하나"는 사용자만 답할 질문에만.
-- **test-driven-development** 는 테스트 러너가 설정된 프로젝트에서만 강제. 없으면 typecheck·lint·
-  화면 확인(PW-6)이 게이트다.
+- **제거한 스킬(2026-12-22, PW-11 「스킬·규칙의 반감기」)과 그 자리.** 남은 스킬 본문(SDD·executing-plans·writing-plans·
+  systematic-debugging·brainstorming)이 아래 이름을 "REQUIRED SUB-SKILL" 등으로 부르면 스킬을 찾지 말고 오른쪽을 따른다.
+  - verification-before-completion → PW-8, Stop 게이트(`verify-on-stop.cjs`), PW-11.
+  - test-driven-development → 「테스트 파일 규칙」만 따른다.
+  - using-git-worktrees → Agent 도구 `isolation: "worktree"` / `worktree-worker` / EnterWorktree. 만들지 묻지 않는다.
+  - finishing-a-development-branch → 검증(PW-8·PW-11) 뒤 보고하고 끝낸다. 머지·push·PR 은 PW-2 대로 사용자 지시가 있을 때만.
+  - dispatching-parallel-agents → PW-1. writing-skills → `anthropic-skills:skill-creator`.
+  - using-superpowers(와 SessionStart 주입 훅)·diagnosing-superpowers·humanizer·find-skills → 대체 없음.
+    스킬은 하네스가 싣는 목록의 description 을 보고 고른다. "1%라도 해당하면 반드시"는 적용하지 않는다.
+- SDD 본문이 리뷰어에 "most capable model" 을 지정해도 모델은 PW-5 의 배분을 따른다.
 - 리뷰 디스패치(requesting-code-review, SDD)는 `general-purpose` 대신 읽기 전용 **`code-reviewer`** 로.
 - `worktree-worker` = 워크트리 격리 작업자, `test-worker` = 조건을 유발해 재현·수정·재검증하는 작업자.
 - `superpowers:xxx` 호출은 설치명 `xxx` 로; ui-ux-pro-max 의 search.py 는

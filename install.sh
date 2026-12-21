@@ -8,7 +8,7 @@
 #
 # 단계: 0 도구 점검 → 1·2 복사(settings.json·agents/*.md 의 __CLAUDE_DIR__ 치환) → 3 스킬 → 3.5 검증 → 4 마무리
 # 검증에서 하드 실패(exit 1)하는 것: settings.json 파싱 실패 / __CLAUDE_DIR__ 잔존 / 보호 브랜치 push 가 deny 로 안 나옴.
-# 나머지(Node<22, using-superpowers 부재, claude CLI 부재, 보조 훅 스모크)는 경고.
+# 나머지(Node<22, claude CLI 부재, 보조 훅 스모크)는 경고.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -42,7 +42,7 @@ HOOK_BASH="bash"
 case "$(uname -s 2>/dev/null || echo '')" in
   MINGW*|MSYS*|CYGWIN*)
     if [ -x "/c/Program Files/Git/bin/bash.exe" ]; then HOOK_BASH="/c/Program Files/Git/bin/bash.exe"; say "OK  bash -> $HOOK_BASH (Git for Windows)"
-    else say "경고: Git for Windows 의 bash.exe 를 찾을 수 없음 — 슈퍼파워 세션 훅은 bash 로 실행된다"; fi ;;
+    else say "경고: Git for Windows 의 bash.exe 를 찾을 수 없음 — Claude Code 의 Bash 도구가 이 bash 를 쓴다"; fi ;;
   *) if command -v bash >/dev/null 2>&1; then say "OK  bash -> $(command -v bash)"; else say "경고: bash 없음"; fi ;;
 esac
 
@@ -138,19 +138,6 @@ if [ "$DRY" = 0 ]; then
   if printf '%s' "$out" | grep -q '"permissionDecision":"deny"'; then say "OK  reviewer-readonly: rm → deny"
   else say "경고: reviewer-readonly 가 'rm -rf x' 를 deny 하지 않습니다"; fi
   rm -f "${TMPDIR:-/tmp}"/claude-verify-gate-install-smoke-*.json "${TEMP:-/tmp}"/claude-verify-gate-install-smoke-*.json 2>/dev/null || true
-
-  # (4) 세션 훅 + using-superpowers (스킬 단계 뒤에서만 의미 있음)
-  skill_md="$TARGET/skills/using-superpowers/SKILL.md"
-  if [ "$SKIP_SKILLS" = 0 ] && [ ! -f "$skill_md" ]; then
-    say "경고: $skill_md 없음 — 세션 훅이 조용히 아무것도 주입하지 않는다"
-  fi
-  hook_fwd="$target_fwd/hooks/superpowers-session-start"
-  out="$("$HOOK_BASH" "$hook_fwd" 2>/dev/null || true)"
-  if [ -n "$out" ]; then
-    if printf '%s' "$out" | node -e 'JSON.parse(require("fs").readFileSync(0,"utf8"))' 2>/dev/null; then say "OK  superpowers-session-start: JSON 출력"
-    else say "경고: superpowers-session-start 출력이 JSON 이 아닙니다"; fi
-  elif [ -f "$skill_md" ]; then say "경고: superpowers-session-start 출력이 비어 있습니다(스킬은 존재)"
-  else say "정보: superpowers-session-start 출력 없음(스킬 미설치)"; fi
 
   # (5) claude CLI
   if command -v claude >/dev/null 2>&1; then say "OK  claude -> $(claude --version 2>/dev/null | head -1)"

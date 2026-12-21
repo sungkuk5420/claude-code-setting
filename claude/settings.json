@@ -173,17 +173,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"__CLAUDE_DIR__/hooks/superpowers-session-start\"",
-            "shell": "bash",
-            "async": false
-          }
-        ]
-      },
-      {
         "matcher": "compact|resume",
         "hooks": [
           {

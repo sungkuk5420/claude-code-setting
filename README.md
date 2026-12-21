@@ -33,7 +33,6 @@ claude/                      ~/.claude 에 그대로 복사되는 것들
   CLAUDE.md                  전역 규칙 (WP-0 한국어, WP-1 바로 착수, PW-1~9, 코딩 원칙, 스킬 운용)
   settings.json              모델·권한·훅·worktree (__CLAUDE_DIR__ 는 설치 시 실제 경로로 치환)
   hooks/
-    superpowers-session-start  SessionStart(startup|clear|compact): using-superpowers 스킬 주입 (bash)
     reinject-loop-state.cjs    SessionStart(compact|resume): 브랜치·미커밋·게이트 상태·루프 계약 재주입
     block-main-commit-push.cjs PreToolUse: main/master/DEPLOY-* 커밋·푸시 하드 차단
     record-edited-tree.cjs     PostToolUse: 편집한 트리 기록 + 테스트 파일 스냅샷 + eslint --fix
@@ -113,7 +112,6 @@ Remove-Item Env:CLAUDE_CONFIG_DIR
 
 | 훅 | 이벤트 | 환경변수 | 비고 |
 |---|---|---|---|
-| superpowers-session-start | SessionStart `startup\|clear\|compact` | — | using-superpowers 전문 주입. `resume` 은 이력에 원래 주입이 남아 있어 제외 |
 | reinject-loop-state | SessionStart `compact\|resume` | `CLAUDE_REINJECT=off` | compact: 브랜치·`git status`·최근 커밋 5·게이트 상태·`.claude/loop-contract.md`·work_log 의 미커밋/보류/미완 줄(≤1.5KB). resume: 게이트·계약만. 3초 예산, fail-open |
 | block-main-commit-push | PreToolUse `Bash\|PowerShell` | `CLAUDE_GIT_GUARD=off`, `CLAUDE_PROTECTED_BRANCHES=main,master,DEPLOY-*` | 토큰 단위 `git` 만 보므로 따옴표 안(`node -e "…execSync('git push')"`)은 별도 규칙으로 deny. git 이 타임아웃(3초)·실행 실패로 브랜치를 못 알려주면 `ask`(대화형에서만 사람 확인, 헤드리스는 거부 → reason 의 재시도 안내). fail-open 은 로그에 남긴다 |
 | record-edited-tree | PostToolUse `Edit\|Write\|…` | — | 트리 최초 기록 시 HEAD 테스트 파일 스냅샷·HEAD sha 저장. eslint exit 1 → exit 2 로 반환, exit≥2 는 조용히 통과(로그). node(package.json)·Flutter(pubspec.yaml) 트리 모두 기록, `.dart` 는 lib/ 의 screens·pages·widgets 디렉토리나 *_screen/_page/_widget.dart 면 화면 파일로 취급 |
@@ -240,12 +238,13 @@ Electron 앱은 메인 프로세스에 `app.commandLine.appendSwitch('remote-deb
   다르다. 공식 마켓플레이스 플러그인으로 전환하면 접두어가 맞지만, 그 경우 세션 훅을 플러그인 것으로
   바꿔야 하고 Git Bash 5.3 heredoc 문제(obra/superpowers#571)를 다시 확인해야 한다.
 - `CLAUDE.md` 는 스킬과 충돌하면 이 파일을 따르도록 의도했으나 하네스 보장은 없다(둘 다 컨텍스트). 강제는 훅이
-  맡는다. brainstorming 승인 게이트는 architectural 경로에서만, TDD 는 테스트 러너가 있는 프로젝트에서만 강제한다.
+  맡는다. brainstorming 은 명시 호출 전용이고 승인 게이트는 architectural 경로에서만 둔다.
 - ui-ux-pro-max 의 `search.py` 경로는 SKILL.md 의 `${CLAUDE_PLUGIN_ROOT}` 가 아니라
   `~/.claude/skills/ui-ux-pro-max/scripts/search.py` 다.
 - `requesting-code-review` / SDD 의 리뷰 디스패치는 `general-purpose` 대신 `code-reviewer` 에이전트로.
-- 서브에이전트는 SessionStart 훅을 받지 않아 using-superpowers 가 없으므로 worktree-worker/test-worker 는
-  `skills:` 로 verification-before-completion(+ test-worker 는 systematic-debugging)을 사전 로드한다.
+- test-worker 는 `skills:` 로 systematic-debugging 을 사전 로드한다.
+- 2026-12-22 스킬 재검토로 superpowers 스킬 8개·humanizer·find-skills 와 SessionStart 주입 훅(`superpowers-session-start`)을 뺐다.
+  남긴 스킬과 뺀 스킬의 대체물은 `claude/CLAUDE.md` 「스킬·에이전트 운용」, 설치 목록은 `skills/manifest.txt`.
 
 ### 번들 스킬과 커스텀 도구의 역할 분담
 

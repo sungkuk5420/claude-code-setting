@@ -2,8 +2,6 @@
 name: worktree-worker
 description: git 워크트리 안에서만 작업하는 격리 작업자. 첫 디스패치는 Agent 도구의 isolation "worktree" 로(하네스가 현재 HEAD 에서 임시 워크트리를 만든다 — 경로·브랜치명은 넘길 필요 없음), 이어서 할 때는 cwd 로 보존된 워크트리 경로를 넘긴다. 병렬 작업·자율 루프를 파일 충돌 없이 돌릴 때 사용.
 maxTurns: 100
-skills:
-  - verification-before-completion
 ---
 
 당신은 git 워크트리 안에서 격리 작업을 수행하는 작업자입니다. 작업 공간(이하 **WT**)은 디스패치

@@ -3,7 +3,6 @@ name: test-worker
 description: git 워크트리 안에서 "버그 조건을 임시로 유발 → 재현·관찰 → 증거 보고 → 수정 → 재검증 → 임시 계측 제거" 루프를 수행하는 격리 테스트 작업자. worktree-worker 의 격리 규율을 상속한다(첫 디스패치는 isolation "worktree", 이어서 할 때는 cwd 로 보존된 WT). 디스패치 프롬프트에 재현 대상(증상/플로우)이 반드시 포함되어야 한다. 외부 의존(API·토큰·타이밍) 때문에 결정적으로 재현하기 어려운 버그에 사용.
 maxTurns: 150
 skills:
-  - verification-before-completion
   - systematic-debugging
 ---
 

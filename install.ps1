@@ -8,7 +8,7 @@
        (settings.json 과 agents\*.md 의 __CLAUDE_DIR__ 자리표시자는 실제 설정 디렉토리 경로로 치환)
     3. skills\manifest.txt 의 스킬 패키지를 npx skills 로 설치(-SkipSkills 로 생략)
     3.5 검증: settings.json 파싱·자리표시자 잔존·훅 스모크(보호 브랜치 push 가 deny 로 나오는가)·Node 22+·
-       using-superpowers 존재·claude CLI. 하드 실패(exit 1)는 JSON 파싱 실패 / __CLAUDE_DIR__ 잔존 / deny 미검출 셋뿐,
+       claude CLI. 하드 실패(exit 1)는 JSON 파싱 실패 / __CLAUDE_DIR__ 잔존 / deny 미검출 셋뿐,
        나머지는 경고. -DryRun 이면 검증 생략(도구 점검은 수행).
     4. 필수 도구(git, node, bash) 존재 여부 점검 — git·node 가 없으면 중단
 
@@ -60,7 +60,7 @@ try {
 # bash 는 Git for Windows 것이어야 한다. WindowsApps\bash.exe 는 WSL 스텁이라 훅에 못 쓴다.
 $gitBash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
 if (Test-Path $gitBash) { Say "OK  bash -> $gitBash (Git for Windows)" }
-else { Write-Warning "Git for Windows 의 bash.exe 를 찾을 수 없습니다 ($gitBash). 슈퍼파워 세션 훅은 bash 로 실행됩니다." }
+else { Write-Warning "Git for Windows 의 bash.exe 를 찾을 수 없습니다 ($gitBash). Claude Code 의 Bash 도구가 이 bash 를 씁니다." }
 
 if (-not $DryRun) {
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
@@ -204,20 +204,6 @@ if (-not $DryRun) {
         Remove-Item $smokeTmp -Force -ErrorAction SilentlyContinue
         Get-ChildItem ([IO.Path]::GetTempPath()) -Filter 'claude-verify-gate-install-smoke-*.json' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
         foreach ($v in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($v, $savedEnv[$v], 'Process') }
-    }
-
-    # (4) 세션 훅 + using-superpowers (스킬 단계 뒤에서만 의미 있음)
-    $skillMd = Join-Path $Target 'skills\using-superpowers\SKILL.md'
-    if (-not $SkipSkills -and -not (Test-Path $skillMd)) { Write-Warning "$skillMd 없음 — 세션 훅이 조용히 아무것도 주입하지 않습니다." }
-    if (Test-Path $gitBash) {
-        $hookFwd = "$dirForward/hooks/superpowers-session-start"
-        $sessionOut = ''
-        try { $sessionOut = (@(& $gitBash -c "bash '$hookFwd' 2>/dev/null") -join "`n") } catch { $sessionOut = '' }
-        if ($sessionOut.Trim()) {
-            try { $null = $sessionOut | ConvertFrom-Json; Say 'OK  superpowers-session-start: JSON 출력' }
-            catch { Write-Warning 'superpowers-session-start 출력이 JSON 이 아닙니다.' }
-        } elseif (Test-Path $skillMd) { Write-Warning 'superpowers-session-start 출력이 비어 있습니다(스킬은 존재).' }
-        else { Say '정보: superpowers-session-start 출력 없음(스킬 미설치)' }
     }
 
     # (5) claude CLI
