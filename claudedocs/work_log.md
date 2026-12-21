@@ -7,6 +7,11 @@
    - 버린 안: 실제 삭제(→ 각 프로필 `backup-skills-20261222/` 로 이동, 커서는 정션만 해제), superpowers 포크본을 레포에 두기(→ 매니페스트를 7개로 좁히고 설치본 수정 3건은 매니페스트 주석에 기록. `npx skills update` 뒤 재적용 필요).
    - 미완: 유통(no1)·설비 레포의 규칙 파일은 손대지 않음(제거한 스킬을 부르는 줄이 없고, 무엇을 고칠지 사용자 확인 필요). `.claude-vscode` 프로필 미적용. 주입을 뗀 뒤 systematic-debugging 발동 빈도 미측정.
 
+2. docs(rules): 적대적 검증 정책을 유통·설비 규칙 파일에 반영, 설비 전용 레포의 작업 브랜치 기준을 main 으로 (이 레포 변경 없음 — 다른 레포·두 프로필 작업 기록)
+   - 유통 `no1`: `david-claude.md` PW-13 + 에이전트 정의의 역할 문장 제거(david 브랜치 3f0ca64·5601315). 설비 3계층(web-seolbi f396c0e9, openapi-seolbi ff0a564, onsite-api-seolbi 20e9360): `origin/main` 에서 딴 `chore/adversarial-verification-rule` 에 같은 `.claude/rules/adversarial-verification.md`.
+   - 사용자 지시(2026-12-22): "설비는 앞으로 메인 브랜치 기준" → 두 프로필 전역 규칙의 설비 블록 수정, 커서 프로필에 없던 블록 추가. 레포 `claude/CLAUDE.md` 에는 회사 브랜치 규칙을 넣지 않았다(기존에도 없음).
+   - 미완: 설비 세 브랜치의 main 머지(PR)는 사용자 몫. main 기준 변경을 development·stage 에 넣는 경로는 미정. `seolbi-admin` 미적용.
+
 ## 2026-12-21 (월)
 
 1. feat(rules): PW-11 채점은 바깥에서 — 적대적 검증 게이트(`adversarial-gate.cjs`) + `adversarial-verifier`·`verification-judge` 에이전트 + `/distill-feedback` (브랜치 `클로드개선` 48f951d, 두 프로필에 설치)
