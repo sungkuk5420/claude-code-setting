@@ -1,0 +1,20 @@
+# 비밀: IoLIFE 계정 정보는 절대 커밋하지 않는다
+.env
+.env.*
+*.env
+*secret*
+*.local.json
+credentials*
+account*
+config*.json
+set-env*
+*.key
+*.pem
+jarvis_washer.py
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

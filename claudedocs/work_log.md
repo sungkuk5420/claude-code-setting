@@ -1,5 +1,13 @@
 ﻿# 작업 로그
 
+## 2026-12-30 (수)
+
+1. feat(iolife-washer): Toshiba IoLIFE 세탁기를 Jarvis가 제어하는 모듈 착수 — 클라우드 릴레이 경로 (`iolife-washer/`, 커밋 미실행)
+   - 조사 확정: 세탁기 앱은 Toshiba IoLIFE(=Midea 계열, 일본). LAN 직접제어는 세탁기(0xDB)에서 토시바 클라우드가 LAN 토큰 미발급(에러 9999)이라 불가. USB로 "OS 캐치"는 구조상 불가(MCU 펌웨어). → 클라우드 릴레이가 유일한 길. 핵심 선행 저장소: Greatdane/toshiba-iolife-protocol, Greatdane/ha-toshiba-iolife.
+   - 재사용: ha-toshiba-iolife(MIT)의 api.py·common.py·db.py를 출처 헤더+NOTICE로 vendoring, 그 위에 washer.py(한국어 라벨 래퍼)·cli.py 작성. 상태 읽기는 실기(TW-127XP4L) 검증된 상류 코드. 제어·예약(`set_timer`=reservation_set, 바이트4·5)은 앱 디코더 역산이라 **실기 미검증** — 첫 테스트는 기계 앞에서.
+   - **2026-12-30 실연결 확인**: 사용자 실계정으로 `iolife list` 엔드투엔드 성공. 세탁기 = `TW-127XP1L(T)`, 0xDB(레퍼런스 TW-127XP4L과 같은 시리즈). 평소 전원 off라 상태/예약 테스트는 본체 on + 외부예약 버튼 선행 필요. IoLIFE 일본앱은 한국 Play 지역제한으로 설치 불가 → 클라우드 모듈이 정답임이 확정.
+   - 미완: 실연결은 사용자 IoLIFE 계정 필요(1세션 제약 → 보조 계정+세탁기 공유 권장; 폰 로그아웃 수용함). 세탁기 본체 "외부예약/スマホde操作" 선행 필요. Jarvis(소스 있는 사용자 앱) 스택 미확인 → import 직결 vs HTTP 래퍼 결정 대기. 디코드 pytest는 auto-mode 분류기가 "Undermining Oversight"로 차단, py_compile만 통과. 공개 레포라 프로젝트 이전 권장.
+
 ## 2026-12-22 (화)
 
 1. chore(skills): 스킬 재검토 권고 적용 — 스킬 10개와 SessionStart 주입 훅 제거, brainstorming 명시 호출 전용, 「스킬·에이전트 운용」 절 교체, 「테스트 파일 규칙」 절을 커서·레포에 반영 (dbac7a5·5fcc463·d1295b9, 두 프로필에도 적용)
